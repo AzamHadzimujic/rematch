@@ -9,14 +9,18 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { Match } from '@/types';
+import type { Difficulty, Match } from '@/types';
 import MatchCard from '@/components/MatchCard';
 import EmptyState from '@/components/EmptyState';
+import FilterChip from '@/components/FilterChip';
 import { fetchMatches } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 
 type Status = 'loading' | 'error' | 'ready';
+type Filter = 'all' | Difficulty;
+
+const FILTERS: Filter[] = ['all', 'easy', 'medium', 'hard'];
 
 function SummaryBox({ value, label }: { value: string; label: string }) {
   const theme = useTheme();
@@ -54,6 +58,7 @@ export default function Home() {
   const [status, setStatus] = useState<Status>('loading');
   const [attempt, setAttempt] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [filter, setFilter] = useState<Filter>('all');
 
   useEffect(() => {
     let ignore = false;
@@ -82,7 +87,7 @@ export default function Home() {
       setMatches(await fetchMatches());
     } catch {
     } finally {
-    setRefreshing(false);
+      setRefreshing(false);
     }
   }
 
@@ -111,19 +116,42 @@ export default function Home() {
       </View>
     );
   }
+  // calculated during render, not in state
+  const visible = filter === 'all' ? matches : matches.filter((m) => m.difficulty === filter);
+
+  const header = (
+    <View style={styles.headerBox}>
+      <SummaryRow matches={matches} />
+      <View style={styles.chipRow}>
+        {FILTERS.map((f) => (
+          <FilterChip
+            key={f}
+            label={f === 'all' ? 'All' : f}
+            selected={filter === f}
+            onPress={() => setFilter(f)}
+          />
+        ))}
+      </View>
+    </View>
+  );
 
   return (
     <FlatList
       key={columns}
-      data={matches}
+      data={visible}
       keyExtractor={(match) => match.id}
       renderItem={({ item }) => <MatchCard match={item} style={{ width: cardWidth }} />}
       numColumns={columns}
       columnWrapperStyle={columns > 1 ? { gap: Spacing.md } : undefined}
-      ListHeaderComponent={<SummaryRow matches={matches} />}
+      ListHeaderComponent={header}
       ListHeaderComponentStyle={{ marginBottom: Spacing.md }}
       ListEmptyComponent={
-        <EmptyState title="No matches yet" message="Your matches will appear here." />
+        <EmptyState
+          title={filter === 'all' ? 'No matches yet' : `No ${filter} matches`}
+          message={
+            filter === 'all' ? 'Your matches will appear here.' : 'Choose another difficulty.'
+          }
+        />
       }
       ItemSeparatorComponent={() => <View style={{ height: Spacing.md }} />}
       refreshing={refreshing}
@@ -151,6 +179,8 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     borderRadius: Radius.pill,
   },
+  headerBox: { gap: Spacing.sm },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   summaryRow: { flexDirection: 'row', gap: Spacing.sm },
   box: {
     flex: 1,
