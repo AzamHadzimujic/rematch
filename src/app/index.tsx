@@ -53,6 +53,7 @@ export default function Home() {
   const [matches, setMatches] = useState<Match[]>([]);
   const [status, setStatus] = useState<Status>('loading');
   const [attempt, setAttempt] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -74,6 +75,15 @@ export default function Home() {
   function retry() {
     setStatus('loading');
     setAttempt((a) => a + 1);
+  }
+  async function refresh() {
+    setRefreshing(true);
+    try {
+      setMatches(await fetchMatches());
+    } catch {
+    } finally {
+    setRefreshing(false);
+    }
   }
 
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
@@ -116,6 +126,8 @@ export default function Home() {
         <EmptyState title="No matches yet" message="Your matches will appear here." />
       }
       ItemSeparatorComponent={() => <View style={{ height: Spacing.md }} />}
+      refreshing={refreshing}
+      onRefresh={refresh}
       contentContainerStyle={{
         flexGrow: 1,
         padding: Spacing.md,
