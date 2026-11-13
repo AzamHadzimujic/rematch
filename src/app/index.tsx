@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Pressable,
   Text,
@@ -91,6 +92,17 @@ export default function Home() {
     }
   }
 
+  function confirmDelete(match: Match) {
+  Alert.alert('Delete match?', `The ${match.date} match will be removed.`, [
+    { text: 'Cancel', style: 'cancel' },
+    {
+      text: 'Delete',
+      style: 'destructive',
+      onPress: () => setMatches((list) => list.filter((m) => m.id !== match.id)),
+    },
+  ]);
+  }
+
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
   const cardWidth = (width - 2 * Spacing.md - (columns - 1) * Spacing.md) / columns;
 
@@ -140,7 +152,7 @@ export default function Home() {
       key={columns}
       data={visible}
       keyExtractor={(match) => match.id}
-      renderItem={({ item }) => <MatchCard match={item} style={{ width: cardWidth }} />}
+      renderItem={({ item }) => (<MatchCard match={item} style={{ width: cardWidth }} onLongPress={() => confirmDelete(item)}/>)}
       numColumns={columns}
       columnWrapperStyle={columns > 1 ? { gap: Spacing.md } : undefined}
       ListHeaderComponent={header}

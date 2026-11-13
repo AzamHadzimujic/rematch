@@ -8,21 +8,28 @@ type Props = {
   match: Match;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
+  onLongPress?: () => void;
 };
 
-export default function MatchCard({ match, style, onPress }: Props) {
+export default function MatchCard({ match, style, onPress, onLongPress }: Props) {
   const theme = useTheme();
+  const resultText = match.result ? 'Win' : 'Loss';
 
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        { backgroundColor: theme.card, borderColor: theme.border },
-        pressed && styles.pressed,
-        style, // last, so the screen can set the width
-      ]}
-    >
+  <Pressable
+  onPress={onPress}
+  onLongPress={onLongPress}
+  accessibilityRole="button"
+  accessibilityLabel={`${resultText}, ${match.date}, ${formatDuration(match.duration)}, ${match.difficulty}`}
+  accessibilityHint="Long press to delete"
+  android_ripple={{ color: theme.border }}
+  style={({ pressed }) => [
+    styles.card,
+    { backgroundColor: theme.card, borderColor: theme.border },
+    pressed && styles.pressed,
+    style, // last, so the screen can set the width
+  ]}
+  >
       <View style={[styles.photo, { backgroundColor: theme.border }]}>
         <Text style={{ color: theme.muted, fontSize: FontSize.small }}>Screenshot</Text>
         <Text style={[styles.badge, { backgroundColor: theme.primary, color: theme.onPrimary }]}>
