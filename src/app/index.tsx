@@ -2,6 +2,7 @@ import { FlatList, Text, View, StyleSheet, useWindowDimensions } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Match } from '@/types';
 import MatchCard from '@/components/MatchCard';
+import EmptyState from '@/components/EmptyState';
 import { matches } from '@/data/matches';
 import { useTheme } from '@/hooks/use-theme';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
@@ -50,8 +51,12 @@ export default function Home() {
       columnWrapperStyle={columns > 1 ? { gap: Spacing.md } : undefined}
       ListHeaderComponent={<SummaryRow matches={matches} />}
       ListHeaderComponentStyle={{ marginBottom: Spacing.md }}
+      ListEmptyComponent={
+        <EmptyState title="No matches yet" message="Your matches will appear here." />
+      }
       ItemSeparatorComponent={() => <View style={{ height: Spacing.md }} />}
       contentContainerStyle={{
+        flexGrow: 1,
         padding: Spacing.md,
         paddingBottom: Spacing.md + insets.bottom,
       }}
