@@ -1,5 +1,6 @@
-import { ScrollView, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
+import { FlatList, Text, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { Match } from '@/types';
 import MatchCard from '@/components/MatchCard';
 import { matches } from '@/data/matches';
 import { useTheme } from '@/hooks/use-theme';
@@ -17,41 +18,38 @@ function SummaryBox({ value, label }: { value: string; label: string }) {
   );
 }
 
-export default function Home() {
-  const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-
+function SummaryRow({ matches }: { matches: Match[] }) {
   // calculated during render, not in state
   const total = matches.length;
   const wins = matches.filter((m) => m.result).length;
   const winRate = total ? Math.round((wins / total) * 100) : 0;
-  const totalSeconds = matches.reduce((sum, m) => sum + m.duration, 0);
-  const minutes = Math.round(totalSeconds / 60);
-
-  // Task 6: columns depend on the window width
-  const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
-  const cardWidth = (width - 2 * Spacing.md - (columns - 1) * Spacing.md) / columns;
+  const minutes = Math.round(matches.reduce((sum, m) => sum + m.duration, 0) / 60);
 
   return (
-    <ScrollView
+    <View style={styles.summaryRow}>
+      <SummaryBox value={String(total)} label="matches" />
+      <SummaryBox value={`${winRate}%`} label="win rate" />
+      <SummaryBox value={`${minutes} min`} label="time played" />
+    </View>
+  );
+}
+
+export default function Home() {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <FlatList
+      data={matches}
+      keyExtractor={(match) => match.id}
+      renderItem={({ item }) => <MatchCard match={item} />}
+      ListHeaderComponent={<SummaryRow matches={matches} />}
+      ListHeaderComponentStyle={{ marginBottom: Spacing.md }}
+      ItemSeparatorComponent={() => <View style={{ height: Spacing.md }} />}
       contentContainerStyle={{
         padding: Spacing.md,
-        gap: Spacing.md,
         paddingBottom: Spacing.md + insets.bottom,
       }}
-    >
-      <View style={styles.summaryRow}>
-        <SummaryBox value={String(total)} label="matches" />
-        <SummaryBox value={`${winRate}%`} label="win rate" />
-        <SummaryBox value={`${minutes} min`} label="time played" />
-      </View>
-
-      <View style={styles.grid}>
-        {matches.map((match) => (
-          <MatchCard key={match.id} match={match} style={{ width: cardWidth }} />
-        ))}
-      </View>
-    </ScrollView>
+    />
   );
 }
 
@@ -66,5 +64,4 @@ const styles = StyleSheet.create({
   },
   boxValue: { fontSize: FontSize.title, fontWeight: '700' },
   boxLabel: { fontSize: FontSize.small },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md },
 });
