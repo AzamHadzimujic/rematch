@@ -1,4 +1,4 @@
-import { FlatList, Text, View, StyleSheet } from 'react-native';
+import { FlatList, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Match } from '@/types';
 import MatchCard from '@/components/MatchCard';
@@ -19,7 +19,6 @@ function SummaryBox({ value, label }: { value: string; label: string }) {
 }
 
 function SummaryRow({ matches }: { matches: Match[] }) {
-  // calculated during render, not in state
   const total = matches.length;
   const wins = matches.filter((m) => m.result).length;
   const winRate = total ? Math.round((wins / total) * 100) : 0;
@@ -36,12 +35,19 @@ function SummaryRow({ matches }: { matches: Match[] }) {
 
 export default function Home() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+
+  const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
+  const cardWidth = (width - 2 * Spacing.md - (columns - 1) * Spacing.md) / columns;
 
   return (
     <FlatList
+      key={columns}
       data={matches}
       keyExtractor={(match) => match.id}
-      renderItem={({ item }) => <MatchCard match={item} />}
+      renderItem={({ item }) => <MatchCard match={item} style={{ width: cardWidth }} />}
+      numColumns={columns}
+      columnWrapperStyle={columns > 1 ? { gap: Spacing.md } : undefined}
       ListHeaderComponent={<SummaryRow matches={matches} />}
       ListHeaderComponentStyle={{ marginBottom: Spacing.md }}
       ItemSeparatorComponent={() => <View style={{ height: Spacing.md }} />}
