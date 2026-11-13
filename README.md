@@ -10,14 +10,18 @@ npx expo start
 ![Home in light mode](docs/home-light.jpg)
 ![Home in dark mode](docs/home-dark.jpg)
 
-# Features
-- [x] List of matches (mock data)
-- [ ] Login and registration with Supabase (email/password), so each player sees only their own matches
-- [ ] List of matches (with empty and loading states)
-- [ ] Match details screen
-- [ ] Add and edit a match (game, result, date, notes, mistake tags) with input validation
-- [ ] Delete a match
-- [ ] Screenshot from the camera or gallery 
+## Features
+- [x] Match list with summary stats (matches, win rate, time played)
+- [x] Light and dark theme (follows the phone setting)
+- [x] Responsive grid (1, 2 or 3 columns by screen width)
+- [x] Loading, error (with retry) and empty states
+- [x] Pull to refresh
+- [x] Filter by difficulty and sort by newest or longest
+- [x] Delete a match with long press and confirmation (local state only for now)
+- [ ] Match details screen (with navigation)
 - [ ] Tabs: Matches and Profile, plus a modal for adding a match
-- [ ] Matches stored in Supabase, with settings (e.g. last selected game) saved locally
-- [ ] Extras if time allows: win rate per game, filtering by game, a “mistakes to fix” tag summary, haptic feedback on save
+- [ ] Add and edit a match with input validation
+- [ ] Screenshot from the camera or gallery
+- [ ] Login and registration with Supabase (email/password), so each player sees only their own matches
+- [ ] Matches stored in Supabase, with settings saved locally
+- [ ] Extras if time allows: win rate per game, filtering by game, a "mistakes to fix" tag summary, haptic feedback on save

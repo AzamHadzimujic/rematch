@@ -20,6 +20,7 @@ import { FontSize, Radius, Spacing } from '@/constants/theme';
 
 type Status = 'loading' | 'error' | 'ready';
 type Filter = 'all' | Difficulty;
+type Sort = 'default' | 'newest' | 'longest';
 
 const FILTERS: Filter[] = ['all', 'easy', 'medium', 'hard'];
 
@@ -60,6 +61,7 @@ export default function Home() {
   const [attempt, setAttempt] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
+  const [sort, setSort] = useState<Sort>('default');
 
   useEffect(() => {
     let ignore = false;
@@ -129,7 +131,10 @@ export default function Home() {
     );
   }
   // calculated during render, not in state
-  const visible = filter === 'all' ? matches : matches.filter((m) => m.difficulty === filter);
+  const filtered = filter === 'all' ? matches : matches.filter((m) => m.difficulty === filter);
+  const visible = [...filtered]; // a copy, so the original order is never changed
+  if (sort === 'newest') visible.sort((a, b) => b.date.localeCompare(a.date));
+  if (sort === 'longest') visible.sort((a, b) => b.duration - a.duration);
 
   const header = (
     <View style={styles.headerBox}>
@@ -142,7 +147,20 @@ export default function Home() {
             selected={filter === f}
             onPress={() => setFilter(f)}
           />
+          
         ))}
+      </View>
+      <View style={styles.chipRow}>
+      <FilterChip
+        label="Newest"
+        selected={sort === 'newest'}
+        onPress={() => setSort(sort === 'newest' ? 'default' : 'newest')}
+      />
+      <FilterChip
+        label="Longest"
+        selected={sort === 'longest'}
+        onPress={() => setSort(sort === 'longest' ? 'default' : 'longest')}
+      />
       </View>
     </View>
   );
