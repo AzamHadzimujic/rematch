@@ -1,16 +1,24 @@
-import { ScrollView } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Pressable, ScrollView, Text } from 'react-native';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyState from '@/components/EmptyState';
 import MatchDetails from '@/components/MatchDetails';
 import { getMatch } from '@/data/api';
+import { useTheme } from '@/hooks/use-theme';
 import { formatDate } from '@/utils/format';
-import { Spacing } from '@/constants/theme';
+import { FontSize, Radius, Spacing } from '@/constants/theme';
 
 export default function MatchDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
+  const theme = useTheme();
+  const router = useRouter();
   const match = getMatch(id);
+  
+  function goBack() {
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  }
 
   if (!match) {
     return (
@@ -33,6 +41,23 @@ export default function MatchDetailsScreen() {
         }}
       >
         <MatchDetails match={match} />
+
+        <Pressable
+          onPress={goBack}
+          accessibilityRole="button"
+          style={{
+            alignSelf: 'center',
+            marginTop: Spacing.lg,
+            paddingHorizontal: Spacing.lg,
+            paddingVertical: Spacing.sm,
+            borderRadius: Radius.pill,
+            backgroundColor: theme.primary,
+          }}
+        >
+          <Text style={{ color: theme.onPrimary, fontSize: FontSize.body, fontWeight: '700' }}>
+            Back to the list
+          </Text>
+        </Pressable>
       </ScrollView>
     </>
   );
