@@ -2,14 +2,14 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { Match } from '@/types';
 import { useTheme } from '@/hooks/use-theme';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
-import { formatDuration } from '@/utils/format';
+import { formatDate, formatDuration } from '@/utils/format';
 
-function Row({ label, value }: { label: string; value: string }) {
+function StatBox({ value, label }: { value: string; label: string }) {
   const theme = useTheme();
   return (
-    <View style={[styles.row, { borderBottomColor: theme.border }]}>
-      <Text style={[styles.label, { color: theme.muted }]}>{label}</Text>
-      <Text style={[styles.value, { color: theme.text }]}>{value}</Text>
+    <View style={[styles.box, { backgroundColor: theme.card, borderColor: theme.border }]}>
+      <Text style={[styles.boxValue, { color: theme.text }]}>{value}</Text>
+      <Text style={[styles.boxLabel, { color: theme.muted }]}>{label}</Text>
     </View>
   );
 }
@@ -25,10 +25,15 @@ export default function MatchDetails({ match }: { match: Match }) {
       <Text style={[styles.title, { color: match.result ? theme.win : theme.loss }]}>
         {match.result ? 'Win' : 'Loss'}
       </Text>
-      <Row label="Date" value={match.date} />
-      <Row label="Duration" value={formatDuration(match.duration)} />
-      <Row label="Difficulty" value={match.difficulty} />
-      <Row label="Notes" value={match.notes} />
+      <View style={styles.statRow}>
+        <StatBox value={formatDuration(match.duration)} label="duration" />
+        <StatBox value={match.difficulty} label="difficulty" />
+        <StatBox value={formatDate(match.date)} label="date" />
+      </View>
+      <Text style={[styles.heading, { color: theme.text }]}>Notes</Text>
+      <Text style={{ color: match.notes ? theme.text : theme.muted, fontSize: FontSize.body }}>
+        {match.notes || 'No notes for this match.'}
+      </Text>
     </View>
   );
 }
@@ -43,13 +48,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: { fontSize: FontSize.hero, fontWeight: '700' },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: Spacing.md,
-    paddingBottom: Spacing.sm,
-    borderBottomWidth: 1,
+  statRow: { flexDirection: 'row', gap: Spacing.sm },
+  box: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: Radius.md,
+    padding: Spacing.md,
+    alignItems: 'center',
   },
-  label: { fontSize: FontSize.body },
-  value: { fontSize: FontSize.body, flexShrink: 1, textAlign: 'right' },
+  boxValue: { fontSize: FontSize.body, fontWeight: '700', textAlign: 'center' },
+  boxLabel: { fontSize: FontSize.small },
+  heading: { fontSize: FontSize.title, fontWeight: '700' },
 });
