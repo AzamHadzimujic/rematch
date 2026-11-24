@@ -8,3 +8,6 @@ export async function fetchMatches(options: { fail?: boolean } = {}): Promise<Ma
   if (options.fail) throw new Error('Could not load matches');
   return matches;
 }
+export function getMatch(id: string): Match | undefined {
+  return matches.find((m) => m.id === id);
+}
