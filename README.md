@@ -18,7 +18,8 @@ npx expo start
 - [x] Pull to refresh
 - [x] Filter by difficulty and sort by newest or longest
 - [x] Delete a match with long press and confirmation (local state only for now)
-- [ ] Match details screen (with navigation)
+- [x] Match details screen (list-to-detail navigation with a dynamic route)
+- [x] About screen, not-found screen and a safe back button
 - [ ] Tabs: Matches and Profile, plus a modal for adding a match
 - [ ] Add and edit a match with input validation
 - [ ] Screenshot from the camera or gallery
