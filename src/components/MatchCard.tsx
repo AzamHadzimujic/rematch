@@ -21,7 +21,7 @@ export default function MatchCard({ match, style, onPress, onLongPress }: Props)
   onLongPress={onLongPress}
   accessibilityRole="button"
   accessibilityLabel={`${resultText}, ${match.date}, ${formatDuration(match.duration)}, ${match.difficulty}`}
-  accessibilityHint="Long press to delete"
+  accessibilityHint="Opens the match. Long press to delete"
   android_ripple={{ color: theme.border }}
   style={({ pressed }) => [
     styles.card,

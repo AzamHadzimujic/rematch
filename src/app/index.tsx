@@ -17,6 +17,7 @@ import FilterChip from '@/components/FilterChip';
 import { fetchMatches } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
+import { useRouter } from 'expo-router';
 
 type Status = 'loading' | 'error' | 'ready';
 type Filter = 'all' | Difficulty;
@@ -55,6 +56,7 @@ export default function Home() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const router = useRouter();
 
   const [matches, setMatches] = useState<Match[]>([]);
   const [status, setStatus] = useState<Status>('loading');
@@ -170,7 +172,14 @@ export default function Home() {
       key={columns}
       data={visible}
       keyExtractor={(match) => match.id}
-      renderItem={({ item }) => (<MatchCard match={item} style={{ width: cardWidth }} onLongPress={() => confirmDelete(item)}/>)}
+      renderItem={({ item }) => (
+  <MatchCard
+    match={item}
+    style={{ width: cardWidth }}
+    onPress={() => router.push(`/match/${item.id}`)}
+    onLongPress={() => confirmDelete(item)}
+  />
+)}
       numColumns={columns}
       columnWrapperStyle={columns > 1 ? { gap: Spacing.md } : undefined}
       ListHeaderComponent={header}
