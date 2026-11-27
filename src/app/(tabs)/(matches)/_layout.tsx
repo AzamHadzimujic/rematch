@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useHeaderOptions } from '@/hooks/use-header-options';
 import { useTheme } from '@/hooks/use-theme';
 import { Spacing } from '@/constants/theme';
+export const unstable_settings = { initialRouteName: 'index' };
 
 export default function MatchesLayout() {
   const theme = useTheme();

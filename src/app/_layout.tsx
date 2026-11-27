@@ -12,12 +12,10 @@
   ├── new-match         -> /new-match       modal, covers the tabs
   └── +not-found
 */
-/*
-  (keep your Navigator tree comment from Task 1 here)
-*/
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useHeaderOptions } from '@/hooks/use-header-options';
+export const unstable_settings = { initialRouteName: '(tabs)' };
 
 export default function RootLayout() {
   const headerOptions = useHeaderOptions();
