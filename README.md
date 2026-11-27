@@ -9,6 +9,8 @@ npx expo start
 ## Screenshots
 ![Home in light mode](docs/home-light.jpg)
 ![Home in dark mode](docs/home-dark.jpg)
+![Matches tab](docs/matches.jpg)
+![Stats tab](docs/stats.jpg)
 
 ## Features
 - [x] Match list with summary stats (matches, win rate, time played)
@@ -20,7 +22,8 @@ npx expo start
 - [x] Delete a match with long press and confirmation (local state only for now)
 - [x] Match details screen (list-to-detail navigation with a dynamic route)
 - [x] About screen, not-found screen and a safe back button
-- [ ] Tabs: Matches and Profile, plus a modal for adding a match
+- [x] Tabs: Matches and Stats, with a Stack in each tab
+- [x] Modal screen for adding a match (the form comes later)
 - [ ] Add and edit a match with input validation
 - [ ] Screenshot from the camera or gallery
 - [ ] Login and registration with Supabase (email/password), so each player sees only their own matches
