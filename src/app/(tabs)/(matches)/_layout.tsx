@@ -16,6 +16,9 @@ export default function MatchesLayout() {
           title: 'My matches',
           headerRight: () => (
             <View style={{ flexDirection: 'row', gap: Spacing.md }}>
+                <Link href="/new-match" style={{ color: theme.primary, fontSize: 16 }}>
+                Add
+              </Link>
               <Link href="/about" style={{ color: theme.primary, fontSize: 16 }}>
                 About
               </Link>
