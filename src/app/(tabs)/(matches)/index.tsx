@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   FlatList,
   Pressable,
+  StyleSheet,
   Text,
   View,
-  StyleSheet,
   useWindowDimensions,
 } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Difficulty, Match } from '@/types';
 import MatchCard from '@/components/MatchCard';
@@ -17,7 +18,6 @@ import FilterChip from '@/components/FilterChip';
 import { fetchMatches } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
-import { useRouter } from 'expo-router';
 
 type Status = 'loading' | 'error' | 'ready';
 type Filter = 'all' | Difficulty;
@@ -54,9 +54,9 @@ function SummaryRow({ matches }: { matches: Match[] }) {
 
 export default function Home() {
   const theme = useTheme();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const router = useRouter();
 
   const [matches, setMatches] = useState<Match[]>([]);
   const [status, setStatus] = useState<Status>('loading');
@@ -65,27 +65,30 @@ export default function Home() {
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<Sort>('default');
 
-  useEffect(() => {
-    let ignore = false;
-    fetchMatches()
-      .then((data) => {
-        if (!ignore) {
-          setMatches(data);
-          setStatus('ready');
-        }
-      })
-      .catch(() => {
-        if (!ignore) setStatus('error');
-      });
-    return () => {
-      ignore = true;
-    };
-  }, [attempt]);
+  useFocusEffect(
+    useCallback(() => {
+      let ignore = false;
+      fetchMatches()
+        .then((data) => {
+          if (!ignore) {
+            setMatches(data);
+            setStatus('ready');
+          }
+        })
+        .catch(() => {
+          if (!ignore) setStatus('error');
+        });
+      return () => {
+        ignore = true;
+      };
+    }, [attempt]),
+  );
 
   function retry() {
     setStatus('loading');
     setAttempt((a) => a + 1);
   }
+
   async function refresh() {
     setRefreshing(true);
     try {
@@ -97,14 +100,14 @@ export default function Home() {
   }
 
   function confirmDelete(match: Match) {
-  Alert.alert('Delete match?', `The ${match.date} match will be removed.`, [
-    { text: 'Cancel', style: 'cancel' },
-    {
-      text: 'Delete',
-      style: 'destructive',
-      onPress: () => setMatches((list) => list.filter((m) => m.id !== match.id)),
-    },
-  ]);
+    Alert.alert('Delete match?', `The ${match.date} match will be removed.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => setMatches((list) => list.filter((m) => m.id !== match.id)),
+      },
+    ]);
   }
 
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
@@ -132,9 +135,9 @@ export default function Home() {
       </View>
     );
   }
-  // calculated during render, not in state
+
   const filtered = filter === 'all' ? matches : matches.filter((m) => m.difficulty === filter);
-  const visible = [...filtered]; // a copy, so the original order is never changed
+  const visible = [...filtered];
   if (sort === 'newest') visible.sort((a, b) => b.date.localeCompare(a.date));
   if (sort === 'longest') visible.sort((a, b) => b.duration - a.duration);
 
@@ -149,20 +152,19 @@ export default function Home() {
             selected={filter === f}
             onPress={() => setFilter(f)}
           />
-          
         ))}
       </View>
       <View style={styles.chipRow}>
-      <FilterChip
-        label="Newest"
-        selected={sort === 'newest'}
-        onPress={() => setSort(sort === 'newest' ? 'default' : 'newest')}
-      />
-      <FilterChip
-        label="Longest"
-        selected={sort === 'longest'}
-        onPress={() => setSort(sort === 'longest' ? 'default' : 'longest')}
-      />
+        <FilterChip
+          label="Newest"
+          selected={sort === 'newest'}
+          onPress={() => setSort(sort === 'newest' ? 'default' : 'newest')}
+        />
+        <FilterChip
+          label="Longest"
+          selected={sort === 'longest'}
+          onPress={() => setSort(sort === 'longest' ? 'default' : 'longest')}
+        />
       </View>
     </View>
   );
@@ -173,13 +175,13 @@ export default function Home() {
       data={visible}
       keyExtractor={(match) => match.id}
       renderItem={({ item }) => (
-  <MatchCard
-    match={item}
-    style={{ width: cardWidth }}
-    onPress={() => router.push(`/match/${item.id}`)}
-    onLongPress={() => confirmDelete(item)}
-  />
-)}
+        <MatchCard
+          match={item}
+          style={{ width: cardWidth }}
+          onPress={() => router.push(`/match/${item.id}`)}
+          onLongPress={() => confirmDelete(item)}
+        />
+      )}
       numColumns={columns}
       columnWrapperStyle={columns > 1 ? { gap: Spacing.md } : undefined}
       ListHeaderComponent={header}

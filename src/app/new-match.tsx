@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
@@ -14,9 +15,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Difficulty, MatchFormValues } from '@/types';
 import FormField, { TextInputInstance } from '@/components/FormField';
 import FilterChip from '@/components/FilterChip';
+import { saveMatch } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
 import { today } from '@/utils/format';
-import { validate, type FormErrors } from '@/utils/validate';
+import { parseNumber, validate, type FormErrors } from '@/utils/validate';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
@@ -37,6 +39,7 @@ export default function NewMatchScreen() {
     notes: '',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const errors = validate(values);
   const shown: FormErrors = submitted ? errors : {};
@@ -50,10 +53,25 @@ export default function NewMatchScreen() {
     else router.replace('/');
   }
 
-  function save() {
+  async function save() {
+    if (saving) return;
     setSubmitted(true);
     if (Object.keys(errors).length > 0) return;
-    console.log(values);
+    if (values.result === null || values.difficulty === null) return;
+
+    setSaving(true);
+    try {
+      await saveMatch({
+        date: values.date.trim(),
+        duration: Math.round(parseNumber(values.duration) * 60),
+        result: values.result === 'win',
+        difficulty: values.difficulty,
+        notes: values.addNotes ? values.notes.trim() : '',
+      });
+      close();
+    } catch {
+      setSaving(false);
+    }
   }
 
   return (
@@ -162,12 +180,17 @@ export default function NewMatchScreen() {
 
           <Pressable
             onPress={save}
+            disabled={saving}
             accessibilityRole="button"
             style={[styles.button, { backgroundColor: theme.primary }]}
           >
-            <Text style={{ color: theme.onPrimary, fontSize: FontSize.body, fontWeight: '700' }}>
-              Save
-            </Text>
+            {saving ? (
+              <ActivityIndicator color={theme.onPrimary} />
+            ) : (
+              <Text style={{ color: theme.onPrimary, fontSize: FontSize.body, fontWeight: '700' }}>
+                Save
+              </Text>
+            )}
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
