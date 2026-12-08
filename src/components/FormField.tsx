@@ -1,12 +1,13 @@
-import type { Ref } from 'react';
+import type { ComponentRef, Ref } from 'react';
 import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { useTheme } from '@/hooks/use-theme';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
+export type TextInputInstance = ComponentRef<typeof TextInput>;
 
 type Props = TextInputProps & {
   label: string;
   error?: string;
-  ref?: Ref<TextInput>;
+  ref?: Ref<TextInputInstance>;
 };
 
 export default function FormField({ label, error, ref, style, ...inputProps }: Props) {

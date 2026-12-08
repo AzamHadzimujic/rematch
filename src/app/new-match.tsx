@@ -1,15 +1,36 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
+import type { MatchFormValues } from '@/types';
+import FormField from '@/components/FormField';
 import { useTheme } from '@/hooks/use-theme';
+import { today } from '@/utils/format';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 
 export default function NewMatchScreen() {
   const router = useRouter();
   const theme = useTheme();
 
+  const [values, setValues] = useState<MatchFormValues>({
+    date: today(),
+    duration: '',
+    result: null,
+    difficulty: null,
+    addNotes: false,
+    notes: '',
+  });
+
+  function set<K extends keyof MatchFormValues>(key: K, value: MatchFormValues[K]) {
+    setValues((v) => ({ ...v, [key]: value }));
+  }
+
   function close() {
     if (router.canGoBack()) router.back();
     else router.replace('/');
+  }
+
+  function save() {
+    console.log(values);
   }
 
   return (
@@ -24,17 +45,33 @@ export default function NewMatchScreen() {
           ),
         }}
       />
-      <View style={styles.box}>
-        <Text style={{ color: theme.text, fontSize: FontSize.body }}>
-          The form to add a match comes in Week 9.
-        </Text>
+      <View style={styles.form}>
+        <FormField
+          label="Date"
+          value={values.date}
+          onChangeText={(t) => set('date', t)}
+          placeholder="2026-10-12"
+        />
+        <FormField
+          label="Duration (minutes)"
+          value={values.duration}
+          onChangeText={(t) => set('duration', t)}
+          placeholder="12,5"
+        />
+        <FormField
+          label="Notes"
+          value={values.notes}
+          onChangeText={(t) => set('notes', t)}
+          multiline
+          style={{ minHeight: 96, textAlignVertical: 'top' }}
+        />
         <Pressable
-          onPress={close}
+          onPress={save}
           accessibilityRole="button"
           style={[styles.button, { backgroundColor: theme.primary }]}
         >
           <Text style={{ color: theme.onPrimary, fontSize: FontSize.body, fontWeight: '700' }}>
-            Done
+            Save
           </Text>
         </Pressable>
       </View>
@@ -43,6 +80,11 @@ export default function NewMatchScreen() {
 }
 
 const styles = StyleSheet.create({
-  box: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.md, padding: Spacing.lg },
-  button: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.pill },
+  form: { padding: Spacing.md, gap: Spacing.md },
+  button: {
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radius.pill,
+  },
 });
