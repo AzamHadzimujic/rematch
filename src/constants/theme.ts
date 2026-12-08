@@ -11,6 +11,7 @@ export const Colors = {
     loss: '#C93B4B',
     draw: '#7A6200',
     onResult: '#FFFFFF',
+    danger: '#B3261E',
   },
   dark: {
     text: '#F1F2F7',
@@ -24,6 +25,7 @@ export const Colors = {
     loss: '#FF7A88',
     draw: '#E0C060',
     onResult: '#0D1020',
+    danger: '#FF8A80',
   },
 } as const;
 
