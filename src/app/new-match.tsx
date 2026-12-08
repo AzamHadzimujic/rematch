@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import type { MatchFormValues } from '@/types';
-import FormField from '@/components/FormField';
+import FormField, { TextInputInstance } from '@/components/FormField';
 import { useTheme } from '@/hooks/use-theme';
 import { today } from '@/utils/format';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
@@ -10,6 +10,7 @@ import { FontSize, Radius, Spacing } from '@/constants/theme';
 export default function NewMatchScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const durationRef = useRef<TextInputInstance>(null);
 
   const [values, setValues] = useState<MatchFormValues>({
     date: today(),
@@ -51,17 +52,27 @@ export default function NewMatchScreen() {
           value={values.date}
           onChangeText={(t) => set('date', t)}
           placeholder="2026-10-12"
+          keyboardType="numbers-and-punctuation"
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => durationRef.current?.focus()}
         />
         <FormField
+          ref={durationRef}
           label="Duration (minutes)"
           value={values.duration}
           onChangeText={(t) => set('duration', t)}
           placeholder="12,5"
+          keyboardType="decimal-pad"
+          returnKeyType="done"
         />
         <FormField
           label="Notes"
           value={values.notes}
           onChangeText={(t) => set('notes', t)}
+          autoCapitalize="sentences"
           multiline
           style={{ minHeight: 96, textAlignVertical: 'top' }}
         />
