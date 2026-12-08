@@ -29,3 +29,15 @@ npx expo start
 - [ ] Login and registration with Supabase (email/password), so each player sees only their own matches
 - [ ] Matches stored in Supabase, with settings saved locally
 - [ ] Extras if time allows: win rate per game, filtering by game, a "mistakes to fix" tag summary, haptic feedback on save
+
+## Add / edit match form
+
+| Field | Input | Keyboard | Rule |
+|---|---|---|---|
+| Date | text | numbers and punctuation | required, a real date like 2026-10-12, not in the future (prefilled with today) |
+| Duration (minutes) | number | decimal pad | required, more than 0, comma or dot accepted (11,5 = 11.5) |
+| Result | choice: Win / Loss | chips | required, exactly one |
+| Difficulty | choice: easy / medium / hard | chips | required, exactly one |
+| Notes | text, optional | default, multiline | shown with the "Add notes" switch; if the switch is on, it cannot be empty |
+
+The id is created by the app. Duration is stored in seconds (minutes × 60).
