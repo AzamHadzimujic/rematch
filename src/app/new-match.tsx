@@ -1,6 +1,16 @@
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
 import { Stack, useRouter } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Difficulty, MatchFormValues } from '@/types';
 import FormField, { TextInputInstance } from '@/components/FormField';
 import FilterChip from '@/components/FilterChip';
@@ -14,6 +24,8 @@ const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
 export default function NewMatchScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const headerHeight = useHeaderHeight();
+  const insets = useSafeAreaInsets();
   const durationRef = useRef<TextInputInstance>(null);
 
   const [values, setValues] = useState<MatchFormValues>({
@@ -56,99 +68,109 @@ export default function NewMatchScreen() {
           ),
         }}
       />
-      <View style={styles.form}>
-        <FormField
-          label="Date"
-          value={values.date}
-          onChangeText={(t) => set('date', t)}
-          placeholder="2026-10-12"
-          keyboardType="numbers-and-punctuation"
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="next"
-          submitBehavior="submit"
-          onSubmitEditing={() => durationRef.current?.focus()}
-          error={shown.date}
-        />
-        <FormField
-          ref={durationRef}
-          label="Duration (minutes)"
-          value={values.duration}
-          onChangeText={(t) => set('duration', t)}
-          placeholder="12,5"
-          keyboardType="decimal-pad"
-          returnKeyType="done"
-          error={shown.duration}
-        />
-
-        <View style={styles.group}>
-          <Text style={[styles.label, { color: theme.text }]}>Result</Text>
-          <View style={styles.chipRow}>
-            <FilterChip
-              label="Win"
-              selected={values.result === 'win'}
-              onPress={() => set('result', 'win')}
-            />
-            <FilterChip
-              label="Loss"
-              selected={values.result === 'loss'}
-              onPress={() => set('result', 'loss')}
-            />
-          </View>
-          {shown.result ? (
-            <Text style={[styles.error, { color: theme.danger }]}>{shown.result}</Text>
-          ) : null}
-        </View>
-
-        <View style={styles.group}>
-          <Text style={[styles.label, { color: theme.text }]}>Difficulty</Text>
-          <View style={styles.chipRow}>
-            {DIFFICULTIES.map((d) => (
-              <FilterChip
-                key={d}
-                label={d}
-                selected={values.difficulty === d}
-                onPress={() => set('difficulty', d)}
-              />
-            ))}
-          </View>
-          {shown.difficulty ? (
-            <Text style={[styles.error, { color: theme.danger }]}>{shown.difficulty}</Text>
-          ) : null}
-        </View>
-
-        <View style={styles.switchRow}>
-          <Text style={[styles.label, { color: theme.text }]}>Add notes</Text>
-          <Switch
-            value={values.addNotes}
-            onValueChange={(v) => set('addNotes', v)}
-            trackColor={{ true: theme.primary }}
-            accessibilityLabel="Add notes"
-          />
-        </View>
-
-        {values.addNotes ? (
-          <FormField
-            label="Notes"
-            value={values.notes}
-            onChangeText={(t) => set('notes', t)}
-            autoCapitalize="sentences"
-            multiline
-            style={{ minHeight: 96, textAlignVertical: 'top' }}
-            error={shown.notes}
-          />
-        ) : null}
-
-        <Pressable
-          onPress={save}
-          accessibilityRole="button"
-          style={[styles.button, { backgroundColor: theme.primary }]}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior="padding"
+        keyboardVerticalOffset={headerHeight}
+      >
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          contentContainerStyle={[styles.form, { paddingBottom: Spacing.md + insets.bottom }]}
         >
-          <Text style={{ color: theme.onPrimary, fontSize: FontSize.body, fontWeight: '700' }}>
-            Save
-          </Text>
-        </Pressable>
-      </View>
+          <FormField
+            label="Date"
+            value={values.date}
+            onChangeText={(t) => set('date', t)}
+            placeholder="2026-10-12"
+            keyboardType="numbers-and-punctuation"
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => durationRef.current?.focus()}
+            error={shown.date}
+          />
+          <FormField
+            ref={durationRef}
+            label="Duration (minutes)"
+            value={values.duration}
+            onChangeText={(t) => set('duration', t)}
+            placeholder="12,5"
+            keyboardType="decimal-pad"
+            returnKeyType="done"
+            error={shown.duration}
+          />
+
+          <View style={styles.group}>
+            <Text style={[styles.label, { color: theme.text }]}>Result</Text>
+            <View style={styles.chipRow}>
+              <FilterChip
+                label="Win"
+                selected={values.result === 'win'}
+                onPress={() => set('result', 'win')}
+              />
+              <FilterChip
+                label="Loss"
+                selected={values.result === 'loss'}
+                onPress={() => set('result', 'loss')}
+              />
+            </View>
+            {shown.result ? (
+              <Text style={[styles.error, { color: theme.danger }]}>{shown.result}</Text>
+            ) : null}
+          </View>
+
+          <View style={styles.group}>
+            <Text style={[styles.label, { color: theme.text }]}>Difficulty</Text>
+            <View style={styles.chipRow}>
+              {DIFFICULTIES.map((d) => (
+                <FilterChip
+                  key={d}
+                  label={d}
+                  selected={values.difficulty === d}
+                  onPress={() => set('difficulty', d)}
+                />
+              ))}
+            </View>
+            {shown.difficulty ? (
+              <Text style={[styles.error, { color: theme.danger }]}>{shown.difficulty}</Text>
+            ) : null}
+          </View>
+
+          <View style={styles.switchRow}>
+            <Text style={[styles.label, { color: theme.text }]}>Add notes</Text>
+            <Switch
+              value={values.addNotes}
+              onValueChange={(v) => set('addNotes', v)}
+              trackColor={{ true: theme.primary }}
+              accessibilityLabel="Add notes"
+            />
+          </View>
+
+          {values.addNotes ? (
+            <FormField
+              label="Notes"
+              value={values.notes}
+              onChangeText={(t) => set('notes', t)}
+              autoCapitalize="sentences"
+              multiline
+              style={{ minHeight: 96, textAlignVertical: 'top' }}
+              error={shown.notes}
+            />
+          ) : null}
+
+          <Pressable
+            onPress={save}
+            accessibilityRole="button"
+            style={[styles.button, { backgroundColor: theme.primary }]}
+          >
+            <Text style={{ color: theme.onPrimary, fontSize: FontSize.body, fontWeight: '700' }}>
+              Save
+            </Text>
+          </Pressable>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </>
   );
 }
