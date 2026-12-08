@@ -6,6 +6,7 @@ import FormField, { TextInputInstance } from '@/components/FormField';
 import FilterChip from '@/components/FilterChip';
 import { useTheme } from '@/hooks/use-theme';
 import { today } from '@/utils/format';
+import { validate, type FormErrors } from '@/utils/validate';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
@@ -23,6 +24,10 @@ export default function NewMatchScreen() {
     addNotes: false,
     notes: '',
   });
+  const [submitted, setSubmitted] = useState(false);
+
+  const errors = validate(values);
+  const shown: FormErrors = submitted ? errors : {};
 
   function set<K extends keyof MatchFormValues>(key: K, value: MatchFormValues[K]) {
     setValues((v) => ({ ...v, [key]: value }));
@@ -34,6 +39,8 @@ export default function NewMatchScreen() {
   }
 
   function save() {
+    setSubmitted(true);
+    if (Object.keys(errors).length > 0) return;
     console.log(values);
   }
 
@@ -61,6 +68,7 @@ export default function NewMatchScreen() {
           returnKeyType="next"
           submitBehavior="submit"
           onSubmitEditing={() => durationRef.current?.focus()}
+          error={shown.date}
         />
         <FormField
           ref={durationRef}
@@ -70,7 +78,9 @@ export default function NewMatchScreen() {
           placeholder="12,5"
           keyboardType="decimal-pad"
           returnKeyType="done"
+          error={shown.duration}
         />
+
         <View style={styles.group}>
           <Text style={[styles.label, { color: theme.text }]}>Result</Text>
           <View style={styles.chipRow}>
@@ -85,7 +95,11 @@ export default function NewMatchScreen() {
               onPress={() => set('result', 'loss')}
             />
           </View>
+          {shown.result ? (
+            <Text style={[styles.error, { color: theme.danger }]}>{shown.result}</Text>
+          ) : null}
         </View>
+
         <View style={styles.group}>
           <Text style={[styles.label, { color: theme.text }]}>Difficulty</Text>
           <View style={styles.chipRow}>
@@ -98,7 +112,11 @@ export default function NewMatchScreen() {
               />
             ))}
           </View>
+          {shown.difficulty ? (
+            <Text style={[styles.error, { color: theme.danger }]}>{shown.difficulty}</Text>
+          ) : null}
         </View>
+
         <View style={styles.switchRow}>
           <Text style={[styles.label, { color: theme.text }]}>Add notes</Text>
           <Switch
@@ -117,6 +135,7 @@ export default function NewMatchScreen() {
             autoCapitalize="sentences"
             multiline
             style={{ minHeight: 96, textAlignVertical: 'top' }}
+            error={shown.notes}
           />
         ) : null}
 
@@ -140,6 +159,7 @@ const styles = StyleSheet.create({
   label: { fontSize: FontSize.body, fontWeight: '600' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  error: { fontSize: FontSize.small },
   button: {
     minHeight: 48,
     alignItems: 'center',
