@@ -19,3 +19,12 @@ export async function saveMatch(data: Omit<Match, 'id'>): Promise<Match> {
   matches.unshift(match);
   return match;
 }
+
+export async function updateMatch(id: string, data: Omit<Match, 'id'>): Promise<Match> {
+  await wait(600);
+  const index = matches.findIndex((m) => m.id === id);
+  if (index === -1) throw new Error('Match not found');
+  const updated: Match = { ...data, id };
+  matches[index] = updated;
+  return updated;
+}

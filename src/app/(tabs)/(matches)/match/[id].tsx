@@ -1,6 +1,8 @@
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text } from 'react-native';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { Match } from '@/types';
 import EmptyState from '@/components/EmptyState';
 import MatchDetails from '@/components/MatchDetails';
 import { getMatch } from '@/data/api';
@@ -13,8 +15,15 @@ export default function MatchDetailsScreen() {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   const router = useRouter();
-  const match = getMatch(id);
-  
+
+  const [match, setMatch] = useState<Match | undefined>(() => getMatch(id));
+
+  useFocusEffect(
+    useCallback(() => {
+      setMatch(getMatch(id));
+    }, [id]),
+  );
+
   function goBack() {
     if (router.canGoBack()) router.back();
     else router.replace('/');
@@ -32,7 +41,17 @@ export default function MatchDetailsScreen() {
   return (
     <>
       <Stack.Screen
-        options={{ title: `${match.result ? 'Win' : 'Loss'} · ${formatDate(match.date)}` }}
+        options={{
+          title: `${match.result ? 'Win' : 'Loss'} · ${formatDate(match.date)}`,
+          headerRight: () => (
+            <Link
+              href={{ pathname: '/edit-match/[id]', params: { id: match.id } }}
+              style={{ color: theme.primary, fontSize: 16 }}
+            >
+              Edit
+            </Link>
+          ),
+        }}
       />
       <ScrollView
         contentContainerStyle={{

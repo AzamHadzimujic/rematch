@@ -24,7 +24,8 @@ npx expo start
 - [x] About screen, not-found screen and a safe back button
 - [x] Tabs: Matches and Stats, with a Stack in each tab
 - [x] Modal screen for adding a match (the form comes later)
-- [ ] Add and edit a match with input validation
+- [x] Add a match with a validated form (modal)
+- [x] Edit a match with the same form
 - [ ] Screenshot from the camera or gallery
 - [ ] Login and registration with Supabase (email/password), so each player sees only their own matches
 - [ ] Matches stored in Supabase, with settings saved locally

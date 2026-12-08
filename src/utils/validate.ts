@@ -1,9 +1,8 @@
-import type { MatchFormValues } from '@/types';
+import type { Match, MatchFormValues } from '@/types';
 import { today } from '@/utils/format';
 
 export type FormErrors = Partial<Record<keyof MatchFormValues, string>>;
 
-// accepts 11,5 and 11.5
 export function parseNumber(text: string) {
   return Number(text.trim().replace(',', '.'));
 }
@@ -15,7 +14,6 @@ function isRealDate(text: string) {
   return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
 }
 
-// todayDate is a parameter so the rule can be checked with a fixed date
 export function validate(values: MatchFormValues, todayDate = today()): FormErrors {
   const errors: FormErrors = {};
 
@@ -40,4 +38,26 @@ export function validate(values: MatchFormValues, todayDate = today()): FormErro
   }
 
   return errors;
+}
+
+export function emptyValues(): MatchFormValues {
+  return {
+    date: today(),
+    duration: '',
+    result: null,
+    difficulty: null,
+    addNotes: false,
+    notes: '',
+  };
+}
+
+export function matchToValues(match: Match): MatchFormValues {
+  return {
+    date: match.date,
+    duration: String(Math.round((match.duration / 60) * 100) / 100),
+    result: match.result ? 'win' : 'loss',
+    difficulty: match.difficulty,
+    addNotes: match.notes !== '',
+    notes: match.notes,
+  };
 }
